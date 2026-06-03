@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora Huella de Carbono — EERSA</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --verde: #2d7a3a;
+    --verde-claro: #4caf50;
+    --verde-neon: #00e676;
+    --naranja: #ff6d00;
+    --amarillo: #ffd600;
+    --azul: #0d47a1;
+    --azul-claro: #1565c0;
+    --bg: #0a0f0d;
+    --surface: #111a14;
+    --surface2: #162019;
+    --border: #1e3325;
+    --text: #e8f5e9;
+    --text-dim: #81c784;
+    --red: #ef5350;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 15px;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(45,122,58,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(45,122,58,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 0 24px 60px; }
+
+  /* Header — matches brand image */
+  header {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 32px 36px;
+    margin-bottom: 36px;
+    background: #0d1f15;
+    border-radius: 18px;
+    border: 1px solid #1a3325;
+    position: relative;
+    overflow: hidden;
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 80% 50%, rgba(45,122,58,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .logo-block {
+    width: 56px; height: 56px;
+    background: #1a2e1f;
+    border: 1px solid #2a4a30;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .logo-block svg {
+    width: 28px; height: 28px;
+  }
+
+  .header-text {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .header-eyebrow {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #4caf50;
+  }
+  .header-text h1 {
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+    color: #e8f5e9;
+    line-height: 1.15;
+  }
+  .header-text h1 em {
+    font-style: italic;
+    font-weight: 300;
+    color: #c8e6c9;
+  }
+
+  .badge {
+    margin-left: auto;
+    background: rgba(0,230,118,0.08);
+    border: 1px solid rgba(0,230,118,0.2);
+    color: var(--verde-neon);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    flex-shrink: 0;
+  }
+
+  /* Section titles */
+  .section-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--verde-neon);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--border), transparent);
+  }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: linear-gradient(180deg, var(--verde-neon), transparent);
+    border-radius: 16px 0 0 16px;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .card-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .icon-office   { background: rgba(21,101,192,0.2); }
+  .icon-light    { background: rgba(255,214,0,0.12); }
+  .icon-heat     { background: rgba(255,109,0,0.15); }
+  .icon-vent     { background: rgba(0,230,118,0.1); }
+
+  .card-header h2 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 18px; font-weight: 600;
+    color: var(--text);
+  }
+  .card-header p { font-size: 12px; color: var(--text-dim); }
+
+  /* Form grid */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+  }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+
+  label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  input, select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 14px;
+    padding: 10px 12px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+  }
+  input:focus, select:focus {
+    border-color: var(--verde-neon);
+    box-shadow: 0 0 0 3px rgba(0,230,118,0.08);
+  }
+  select option { background: #162019; }
+
+  .unit {
+    font-size: 10px;
+    color: #546e5a;
+    margin-top: 2px;
+  }
+
+  /* Info note */
+  .info-note {
+    font-size: 11px;
+    color: #546e5a;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-top: 16px;
+    line-height: 1.6;
+  }
+
+  /* Calc button */
+  .btn-calc {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    margin: 28px 0;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--verde), #1b5e20);
+    border: none;
+    border-radius: 12px;
+    color: #fff;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 20px rgba(45,122,58,0.35);
+  }
+  .btn-calc:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(45,122,58,0.5);
+  }
+  .btn-calc:active { transform: translateY(0); }
+
+  /* Results */
+  #results { display: none; }
+
+  .results-header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+  .results-header h2 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  /* Summary cards */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .summary-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.5s both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .summary-card .label {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+  }
+  .summary-card .value {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .summary-card .sub {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+  .c-total  { color: var(--red); }
+  .c-office { color: var(--azul-claro); }
+  .c-light  { color: var(--amarillo); }
+  .c-heat   { color: var(--naranja); }
+  .c-vent   { color: var(--verde-claro); }
+
+  /* Bar chart */
+  .bar-section { margin-bottom: 28px; }
+
+  .bar-row {
+    display: grid;
+    grid-template-columns: 140px 1fr 80px;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .bar-row .blabel { font-size: 12px; color: var(--text-dim); text-align: right; }
+  .bar-track {
+    background: var(--surface2);
+    border-radius: 6px;
+    height: 22px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 6px;
+    transition: width 1s cubic-bezier(.4,0,.2,1);
+    display: flex; align-items: center; padding-left: 8px;
+    font-size: 10px; font-weight: 600; color: rgba(0,0,0,0.6);
+  }
+  .bar-val { font-size: 12px; font-weight: 600; color: var(--text); text-align: right; }
+
+  /* Level indicator */
+  .level-box {
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    animation: fadeUp 0.6s 0.2s both;
+  }
+  .level-icon { font-size: 36px; }
+  .level-text h3 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .level-text p { font-size: 13px; line-height: 1.5; }
+
+  .level-low    { background: rgba(76,175,80,0.1);  border: 1px solid rgba(76,175,80,0.3); }
+  .level-medium { background: rgba(255,214,0,0.08); border: 1px solid rgba(255,214,0,0.3); }
+  .level-high   { background: rgba(255,109,0,0.08); border: 1px solid rgba(255,109,0,0.3); }
+  .level-critical{ background: rgba(239,83,80,0.08); border: 1px solid rgba(239,83,80,0.3); }
+
+  /* Tips */
+  .tips-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .tip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    animation: fadeUp 0.5s both;
+  }
+  .tip-icon { font-size: 22px; flex-shrink: 0; margin-top: 2px; }
+  .tip-body h4 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: var(--verde-neon);
+  }
+  .tip-body p { font-size: 12px; line-height: 1.6; color: var(--text-dim); }
+
+  /* Tree section */
+  .tree-section {
+    background: linear-gradient(135deg, rgba(45,122,58,0.1), rgba(13,71,161,0.08));
+    border: 1px solid rgba(0,230,118,0.15);
+    border-radius: 16px;
+    padding: 28px;
+    text-align: center;
+    animation: fadeUp 0.6s 0.3s both;
+  }
+  .tree-count {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 72px;
+    font-weight: 700;
+    color: var(--verde-neon);
+    line-height: 1;
+    text-shadow: 0 0 30px rgba(0,230,118,0.3);
+  }
+  .tree-label {
+    font-size: 16px;
+    color: var(--text-dim);
+    margin-bottom: 16px;
+    letter-spacing: 1px;
+  }
+  .tree-details {
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.8;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+  .tree-emoji-row {
+    font-size: 26px;
+    letter-spacing: 4px;
+    margin: 16px 0;
+    word-break: break-all;
+    line-height: 1.6;
+  }
+
+  /* Divider */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 32px 0;
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: #3d5c45;
+    letter-spacing: 0.5px;
+  }
+
+  @media (max-width: 600px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .bar-row { grid-template-columns: 100px 1fr 60px; }
+    .tree-count { font-size: 52px; }
+    header { flex-wrap: wrap; padding: 20px; }
+    .badge { margin-left: 0; }
+    .header-text h1 { font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo-block">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M13 2L4.5 13.5H11L10 22L20.5 10H14L13 2Z" fill="#4caf50" stroke="#4caf50" stroke-width="0.5" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="header-text">
+      <span class="header-eyebrow">Empresa Eléctrica Riobamba S.A.</span>
+      <h1>Calculadora de Huella de Carbono<br><em>Consumo en Oficinas</em></h1>
+    </div>
+    <div class="badge">ISO 50001</div>
+  </header>
+
+  <!-- DATOS GENERALES -->
+  <div class="section-title">Datos Generales</div>
+  <div class="card">
+    <div class="form-grid">
+      <div class="field">
+        <label>Nombre del área / departamento</label>
+        <input type="text" id="area" placeholder="Ej: Dirección Técnica">
+      </div>
+      <div class="field">
+        <label>Número de trabajadores</label>
+        <input type="number" id="workers" min="1" value="10">
+        <span class="unit">personas</span>
+      </div>
+      <div class="field">
+        <label>Período de evaluación</label>
+        <select id="periodo">
+          <option value="1">Mensual</option>
+          <option value="3">Trimestral</option>
+          <option value="6">Semestral</option>
+          <option value="12" selected>Anual</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Días laborables / mes</label>
+        <input type="number" id="dias" min="1" max="31" value="22">
+        <span class="unit">días</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- EQUIPOS OFIMÁTICOS -->
+  <div class="section-title">Equipos Ofimáticos</div>
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon icon-office">💻</div>
+      <div>
+        <h2>Equipos de Oficina</h2>
+        <p>Computadoras, impresoras, monitores, servidores, etc.</p>
+      </div>
+    </div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Computadoras de escritorio</label>
+        <input type="number" id="pc_desk" min="0" value="0" placeholder="0">
+        <span class="unit">unidades · ~0.15 kW c/u</span>
+      </div>
+      <div class="field">
+        <label>Laptops / notebooks</label>
+        <input type="number" id="pc_lap" min="0" value="0" placeholder="0">
+        <span class="unit">unidades · ~0.045 kW c/u</span>
+      </div>
+      <div class="field">
+        <label>Monitores adicionales</label>
+        <input type="number" id="monitors" min="0" value="0" placeholder="0">
+        <span class="unit">unidades · ~0.03 kW c/u</span>
+      </div>
+      <div class="field">
+        <label>Impresoras</label>
+        <input type="number" id="printers" min="0" value="0" placeholder="0">
+        <span class="unit">unidades · ~0.02 kW c/u (stand-by)</span>
+      </div>
+      <div class="field">
+        <label>Servidores / equipos de red</label>
+        <input type="number" id="servers" min="0" value="0" placeholder="0">
+        <span class="unit">unidades · ~0.35 kW c/u</span>
+      </div>
+      <div class="field">
+        <label>Horas de uso diario</label>
+        <input type="number" id="of_horas" min="1" max="24" value="8">
+        <span class="unit">horas/día</span>
+      </div>
+    </div>
+    <div class="info-note">Factor de emisión Ecuador (SIN): <strong>0.3654 kg CO₂/kWh</strong> · Fuente: ARCONEL 2022</div>
+  </div>
+
+  <!-- ILUMINACIÓN -->
+  <div class="section-title">Iluminación</div>
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon icon-light">💡</div>
+      <div>
+        <h2>Sistema de Iluminación</h2>
+        <p>Interior y áreas comunes</p>
+      </div>
+    </div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Lámparas fluorescentes (T8/T12)</label>
+        <input type="number" id="lum_fluor" min="0" value="0" placeholder="0">
+        <span class="unit">unidades · 36 W c/u</span>
+      </div>
+      <div class="field">
+        <label>Lámparas LED tubulares</label>
+        <input type="number" id="lum_led" min="0" value="0" placeholder="0">
+        <span class="unit">unidades · 18 W c/u</span>
+      </div>
+      <div class="field">
+        <label>Lámparas incandescentes</label>
+        <input type="number" id="lum_inc" min="0" value="0" placeholder="0">
+        <span class="unit">unidades · 60 W c/u</span>
+      </div>
+      <div class="field">
+        <label>Lámparas halógenas</label>
+        <input type="number" id="lum_hal" min="0" value="0" placeholder="0">
+        <span class="unit">unidades · 50 W c/u</span>
+      </div>
+      <div class="field">
+        <label>Luminarias industriales / exteriores</label>
+        <input type="number" id="lum_ind" min="0" value="0" placeholder="0">
+        <span class="unit">unidades · 150 W c/u</span>
+      </div>
+      <div class="field">
+        <label>Horas de uso diario</label>
+        <input type="number" id="il_horas" min="1" max="24" value="10">
+        <span class="unit">horas/día</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CALEFACCIÓN -->
+  <div class="section-title">Calefacción</div>
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon icon-heat">🔥</div>
+      <div>
+        <h2>Sistema de Calefacción</h2>
+        <p>Eléctrica, resistencias, calefones industriales</p>
+      </div>
+    </div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Calefactores eléctricos pequeños</label>
+        <input type="number" id="cal_small" min="0" value="0" placeholder="0">
+        <span class="unit">unidades · 1.0 kW c/u</span>
+      </div>
+      <div class="field">
+        <label>Calefactores eléctricos grandes</label>
+        <input type="number" id="cal_large" min="0" value="0" placeholder="0">
+        <span class="unit">unidades · 2.0 kW c/u</span>
+      </div>
+      <div class="field">
+        <label>Calentadores de agua eléctricos</label>
+        <input type="number" id="cal_water" min="0" value="0" placeholder="0">
+        <span class="unit">unidades · 1.5 kW c/u</span>
+      </div>
+      <div class="field">
+        <label>Horas de uso diario</label>
+        <input type="number" id="ca_horas" min="0" max="24" value="4">
+        <span class="unit">horas/día</span>
+      </div>
+      <div class="field">
+        <label>Meses de uso / año</label>
+        <input type="number" id="ca_meses" min="1" max="12" value="6">
+        <span class="unit">meses</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- VENTILACIÓN -->
+  <div class="section-title">Ventilación y Climatización</div>
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon icon-vent">❄️</div>
+      <div>
+        <h2>Ventilación / Aire Acondicionado</h2>
+        <p>Aires acondicionados, extractores, ventiladores</p>
+      </div>
+    </div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Aires acondicionados (split 12.000 BTU)</label>
+        <input type="number" id="ac_small" min="0" value="0" placeholder="0">
+        <span class="unit">unidades · 1.2 kW c/u</span>
+      </div>
+      <div class="field">
+        <label>Aires acondicionados (split 18.000 BTU)</label>
+        <input type="number" id="ac_med" min="0" value="0" placeholder="0">
+        <span class="unit">unidades · 1.8 kW c/u</span>
+      </div>
+      <div class="field">
+        <label>Extractores / ventiladores de techo</label>
+        <input type="number" id="fans" min="0" value="0" placeholder="0">
+        <span class="unit">unidades · 0.075 kW c/u</span>
+      </div>
+      <div class="field">
+        <label>Ventiladores de escritorio / torre</label>
+        <input type="number" id="fans_desk" min="0" value="0" placeholder="0">
+        <span class="unit">unidades · 0.04 kW c/u</span>
+      </div>
+      <div class="field">
+        <label>Horas de uso diario</label>
+        <input type="number" id="ven_horas" min="0" max="24" value="6">
+        <span class="unit">horas/día</span>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn-calc" onclick="calcular()">
+    ⚡ CALCULAR HUELLA DE CARBONO
+  </button>
+
+  <!-- RESULTS -->
+  <div id="results">
+    <div class="divider"></div>
+    <div class="results-header">
+      <h2>📊 Resultados del Diagnóstico Energético</h2>
+      <p id="res-periodo" style="color:var(--text-dim);font-size:13px;"></p>
+    </div>
+
+    <!-- Summary -->
+    <div class="summary-grid">
+      <div class="summary-card" style="animation-delay:0s">
+        <div class="label">Total CO₂</div>
+        <div class="value c-total" id="res-total">—</div>
+        <div class="sub">kg CO₂ eq.</div>
+      </div>
+      <div class="summary-card" style="animation-delay:0.1s">
+        <div class="label">Ofimática</div>
+        <div class="value c-office" id="res-office">—</div>
+        <div class="sub">kg CO₂ eq.</div>
+      </div>
+      <div class="summary-card" style="animation-delay:0.15s">
+        <div class="label">Iluminación</div>
+        <div class="value c-light" id="res-light">—</div>
+        <div class="sub">kg CO₂ eq.</div>
+      </div>
+      <div class="summary-card" style="animation-delay:0.2s">
+        <div class="label">Calefacción</div>
+        <div class="value c-heat" id="res-heat">—</div>
+        <div class="sub">kg CO₂ eq.</div>
+      </div>
+      <div class="summary-card" style="animation-delay:0.25s">
+        <div class="label">Ventilación</div>
+        <div class="value c-vent" id="res-vent">—</div>
+        <div class="sub">kg CO₂ eq.</div>
+      </div>
+      <div class="summary-card" style="animation-delay:0.3s">
+        <div class="label">Por trabajador</div>
+        <div class="value" id="res-per-worker" style="color:#ce93d8">—</div>
+        <div class="sub">kg CO₂ / persona</div>
+      </div>
+    </div>
+
+    <!-- Barchart -->
+    <div class="section-title">Distribución por Categoría</div>
+    <div class="card bar-section">
+      <div class="bar-row">
+        <span class="blabel">💻 Ofimática</span>
+        <div class="bar-track"><div class="bar-fill" id="bar-office" style="width:0%;background:#1565c0">  </div></div>
+        <span class="bar-val" id="bval-office">0%</span>
+      </div>
+      <div class="bar-row">
+        <span class="blabel">💡 Iluminación</span>
+        <div class="bar-track"><div class="bar-fill" id="bar-light" style="width:0%;background:#f9a825">  </div></div>
+        <span class="bar-val" id="bval-light">0%</span>
+      </div>
+      <div class="bar-row">
+        <span class="blabel">🔥 Calefacción</span>
+        <div class="bar-track"><div class="bar-fill" id="bar-heat" style="width:0%;background:#e65100">  </div></div>
+        <span class="bar-val" id="bval-heat">0%</span>
+      </div>
+      <div class="bar-row">
+        <span class="blabel">❄️ Ventilación</span>
+        <div class="bar-track"><div class="bar-fill" id="bar-vent" style="width:0%;background:#2e7d32">  </div></div>
+        <span class="bar-val" id="bval-vent">0%</span>
+      </div>
+    </div>
+
+    <!-- Level -->
+    <div class="section-title">Nivel de Emisiones</div>
+    <div id="level-box" class="level-box">
+      <div class="level-icon" id="level-icon">🟢</div>
+      <div class="level-text">
+        <h3 id="level-title">—</h3>
+        <p id="level-desc">—</p>
+      </div>
+    </div>
+
+    <!-- Tips -->
+    <div class="section-title">Medidas de Reducción Recomendadas</div>
+    <div class="tips-grid" id="tips-container"></div>
+
+    <!-- Trees -->
+    <div class="section-title">Compensación con Reforestación</div>
+    <div class="tree-section">
+      <div class="tree-count" id="tree-count">0</div>
+      <div class="tree-label">Árboles a plantar para compensar las emisiones</div>
+      <div class="tree-emoji-row" id="tree-emoji">🌳</div>
+      <div class="tree-details" id="tree-details">—</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div style="text-align:center;margin-bottom:24px;">
+      <button onclick="window.print()" style="background:transparent;border:1px solid var(--border);color:var(--text-dim);padding:10px 24px;border-radius:8px;cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:14px;letter-spacing:1px;">
+        🖨 IMPRIMIR REPORTE
+      </button>
+    </div>
+  </div>
+
+  <footer>
+    <p>Empresa Eléctrica Riobamba S.A. · Sistema de Gestión Energética · ISO 50001</p>
+    <p style="margin-top:4px;">Factor de emisión eléctrico: 0.3654 kg CO₂/kWh — ARCONEL Ecuador 2022</p>
+  </footer>
+</div>
+
+<script>
+const EF = 0.3654; // kg CO2 per kWh, Ecuador SIN
+
+function v(id){ return parseFloat(document.getElementById(id).value)||0; }
+
+function calcular(){
+  const workers = Math.max(1, v('workers'));
+  const dias = v('dias');
+  const periodo = v('periodo'); // months
+  const mesesCal = Math.min(periodo, v('ca_meses'));
+  const diasTotal = dias * periodo;
+
+  // --- OFIMÁTICA ---
+  const kW_of =
+    v('pc_desk')   * 0.150 +
+    v('pc_lap')    * 0.045 +
+    v('monitors')  * 0.030 +
+    v('printers')  * 0.020 +
+    v('servers')   * 0.350;
+  const kWh_of = kW_of * v('of_horas') * diasTotal;
+  const co2_of = kWh_of * EF;
+
+  // --- ILUMINACIÓN ---
+  const W_il =
+    v('lum_fluor') * 36 +
+    v('lum_led')   * 18 +
+    v('lum_inc')   * 60 +
+    v('lum_hal')   * 50 +
+    v('lum_ind')   * 150;
+  const kWh_il = (W_il / 1000) * v('il_horas') * diasTotal;
+  const co2_il = kWh_il * EF;
+
+  // --- CALEFACCIÓN ---
+  const kW_ca =
+    v('cal_small') * 1.0 +
+    v('cal_large') * 2.0 +
+    v('cal_water') * 1.5;
+  const diasCal = dias * mesesCal;
+  const kWh_ca = kW_ca * v('ca_horas') * diasCal;
+  const co2_ca = kWh_ca * EF;
+
+  // --- VENTILACIÓN ---
+  const kW_ven =
+    v('ac_small')  * 1.2 +
+    v('ac_med')    * 1.8 +
+    v('fans')      * 0.075 +
+    v('fans_desk') * 0.040;
+  const kWh_ven = kW_ven * v('ven_horas') * diasTotal;
+  const co2_ven = kWh_ven * EF;
+
+  const total = co2_of + co2_il + co2_ca + co2_ven;
+
+  // --- DISPLAY SUMMARY ---
+  const fmt = n => n < 10 ? n.toFixed(2) : n < 1000 ? n.toFixed(1) : (n/1000).toFixed(2)+'t';
+  document.getElementById('res-total').textContent = fmt(total);
+  document.getElementById('res-office').textContent = fmt(co2_of);
+  document.getElementById('res-light').textContent  = fmt(co2_il);
+  document.getElementById('res-heat').textContent   = fmt(co2_ca);
+  document.getElementById('res-vent').textContent   = fmt(co2_ven);
+  document.getElementById('res-per-worker').textContent = fmt(total / workers);
+
+  const area = document.getElementById('area').value || 'Área';
+  const periodoLabel = {1:'Mensual',3:'Trimestral',6:'Semestral',12:'Anual'}[periodo]||'';
+  document.getElementById('res-periodo').textContent =
+    `${area} · Análisis ${periodoLabel} · ${diasTotal} días hábiles`;
+
+  // --- BARS ---
+  const pct = cat => total > 0 ? (cat/total*100).toFixed(1) : 0;
+  const setPct = (bar, pct) => {
+    setTimeout(()=>{ document.getElementById(bar).style.width = pct+'%'; }, 100);
+  };
+  setPct('bar-office', pct(co2_of));
+  setPct('bar-light',  pct(co2_il));
+  setPct('bar-heat',   pct(co2_ca));
+  setPct('bar-vent',   pct(co2_ven));
+  document.getElementById('bval-office').textContent = pct(co2_of)+'%';
+  document.getElementById('bval-light').textContent  = pct(co2_il)+'%';
+  document.getElementById('bval-heat').textContent   = pct(co2_ca)+'%';
+  document.getElementById('bval-vent').textContent   = pct(co2_ven)+'%';
+
+  // --- LEVEL (per worker, annual equiv) ---
+  const annualPerWorker = (total / workers) * (12 / periodo);
+  const lb = document.getElementById('level-box');
+  lb.className = 'level-box';
+  let lvl;
+  if (annualPerWorker < 200) {
+    lvl = {cls:'level-low', icon:'🟢', title:'Emisiones BAJAS', 
+      desc:`${(annualPerWorker).toFixed(0)} kg CO₂/trabajador/año — Por debajo del promedio de oficinas en Ecuador. ¡Buen desempeño ambiental! Mantener las buenas prácticas y buscar mejoras incrementales.`};
+  } else if (annualPerWorker < 600) {
+    lvl = {cls:'level-medium', icon:'🟡', title:'Emisiones MODERADAS',
+      desc:`${(annualPerWorker).toFixed(0)} kg CO₂/trabajador/año — Nivel promedio regional. Existen oportunidades claras de mejora en eficiencia energética con retorno de inversión rápido.`};
+  } else if (annualPerWorker < 1200) {
+    lvl = {cls:'level-high', icon:'🟠', title:'Emisiones ALTAS',
+      desc:`${(annualPerWorker).toFixed(0)} kg CO₂/trabajador/año — Por encima del promedio. Se recomienda implementar un plan de gestión energética inmediato y auditar los principales consumidores.`};
+  } else {
+    lvl = {cls:'level-critical', icon:'🔴', title:'Emisiones CRÍTICAS',
+      desc:`${(annualPerWorker).toFixed(0)} kg CO₂/trabajador/año — Nivel muy alto. Se requiere una intervención urgente: auditoría energética completa, sustitución de equipos ineficientes y revisión del proceso operativo.`};
+  }
+  lb.classList.add(lvl.cls);
+  document.getElementById('level-icon').textContent  = lvl.icon;
+  document.getElementById('level-title').textContent = lvl.title;
+  document.getElementById('level-desc').textContent  = lvl.desc;
+
+  // --- TIPS ---
+  const tipsAll = [
+    // Ofimáticas
+    {show: co2_of > 0, icon:'🖥️', title:'Gestión de energía en PCs',
+      body:'Active la suspensión automática tras 15 minutos de inactividad. Apague completamente los equipos al finalizar la jornada. El modo reposo puede reducir hasta 70% el consumo en equipos de cómputo.'},
+    {show: v('pc_desk')>0, icon:'💻', title:'Migración a laptops',
+      body:'Reemplazar computadoras de escritorio por laptops puede reducir el consumo de ofimática hasta un 70% (45W vs 150W). Priorice la migración en roles que no requieren alto procesamiento.'},
+    {show: v('servers')>0, icon:'☁️', title:'Virtualización de servidores',
+      body:'La virtualización y migración a la nube puede reducir el consumo de servidores físicos hasta en un 80%. Consolide servicios y considere apagado automático de servidores en horario no productivo.'},
+    {show: v('monitors')>0, icon:'🖱️', title:'Monitores de bajo consumo',
+      body:'Preferir monitores LED con certificación ENERGY STAR. Configure el brillo al 70% y la suspensión de pantalla a los 5 minutos.'},
+    // Iluminación
+    {show: v('lum_fluor')>0||v('lum_inc')>0||v('lum_hal')>0, icon:'💡', title:'Migración a tecnología LED',
+      body:'Reemplazar fluorescentes por LED T8 ahorra 50% de energía. Las incandescentes y halógenas ahorran hasta 85% con LED equivalente. El retorno de inversión en EERSA es de 12-18 meses.'},
+    {show: co2_il > 0, icon:'🌤️', title:'Aprovechamiento de luz natural',
+      body:'Instale sensores de presencia y temporizadores. En Riobamba, aproveche la luz natural andina (ecuatorial) para reducir la necesidad de iluminación artificial hasta 4-5 horas diarias.'},
+    {show: co2_il > 0, icon:'🎛️', title:'Dimmer y sensores de movimiento',
+      body:'Los sensores de movimiento en pasillos, baños y áreas de poco tráfico pueden reducir el consumo de iluminación en zonas comunes hasta un 60%.'},
+    // Calefacción
+    {show: co2_ca > 0, icon:'🌡️', title:'Optimización de calefacción',
+      body:'Establezca temperaturas de confort entre 18-20°C. Cada grado adicional representa un 5-8% más de consumo. En Riobamba (2.750 msnm), el aislamiento de ventanas reduce la pérdida de calor hasta 30%.'},
+    {show: v('cal_water')>0, icon:'♨️', title:'Calentadores solares de agua',
+      body:'Riobamba tiene 2.956 horas de sol/año. Instalar colectores solares térmicos puede reducir el consumo de calentadores eléctricos en un 60-80%, con recuperación de inversión en 3-4 años.'},
+    // Ventilación
+    {show: v('ac_small')>0||v('ac_med')>0, icon:'❄️', title:'Mantenimiento y eficiencia de AA',
+      body:'Limpie filtros mensualmente (mejora eficiencia 5-15%). Configure el termostato a 24°C mínimo. Considere equipos con clasificación A++ o inverter que consumen 30-40% menos.'},
+    {show: co2_ven > 0, icon:'🪟', title:'Ventilación natural aprovechada',
+      body:'En Riobamba, la temperatura media es de 14°C. Aproveche la ventilación cruzada natural abriendo ventanas estratégicamente. Esto puede reducir el uso de equipos mecánicos en horas de mañana.'},
+    // General
+    {show: true, icon:'📊', title:'Medición y monitoreo continuo',
+      body:'Instale medidores de energía por área (submedición). El sistema de gestión ISO 50001 requiere seguimiento de indicadores de desempeño energético (IDEn) mensuales para detectar desviaciones.'},
+    {show: total > 50, icon:'🏢', title:'Auditoría energética certificada',
+      body:'Realice una auditoría energética anual según NTE INEN-EN ISO 50002. Esto permite identificar el 15-25% de ahorros adicionales y cumplir con los requisitos del Ministerio de Energía del Ecuador.'},
+    {show: workers > 5, icon:'👥', title:'Cultura organizacional verde',
+      body:'Implemente un programa de concientización energética. Empleados sensibilizados pueden reducir hasta un 10% el consumo sin inversión adicional. Use cartelería en puntos de consumo.'},
+  ];
+
+  const tips = tipsAll.filter(t=>t.show);
+  const tc = document.getElementById('tips-container');
+  tc.innerHTML = '';
+  tips.forEach((t,i)=>{
+    const d = document.createElement('div');
+    d.className = 'tip';
+    d.style.animationDelay = (i*0.06)+'s';
+    d.innerHTML = `<div class="tip-icon">${t.icon}</div><div class="tip-body"><h4>${t.title}</h4><p>${t.body}</p></div>`;
+    tc.appendChild(d);
+  });
+
+  // --- TREES ---
+  // avg tree absorbs ~22 kg CO2/year
+  const trees = Math.ceil(total / 22);
+  document.getElementById('tree-count').textContent = trees.toLocaleString('es-EC');
+
+  // generate tree emojis (max 60)
+  const treeShow = Math.min(trees, 60);
+  document.getElementById('tree-emoji').textContent = '🌳'.repeat(treeShow) + (trees>60?' …':'');
+
+  const species = trees <= 20 ? 'aliso (Alnus acuminata)' :
+                  trees <= 100 ? 'pino insigne (Pinus radiata)' :
+                  trees <= 500 ? 'eucalipto (Eucalyptus globulus)' : 'variedad nativa andina';
+
+  document.getElementById('tree-details').innerHTML =
+    `<strong style="color:var(--verde-neon)">${trees.toLocaleString('es-EC')} árboles</strong> para compensar <strong>${total.toFixed(1)} kg CO₂</strong> en ${periodoLabel.toLowerCase()}.<br>
+    Especie sugerida para la Sierra ecuatoriana: <em>${species}</em> · Absorción estimada: 22 kg CO₂/árbol/año.<br>
+    <span style="font-size:11px;margin-top:6px;display:block;">Zona de reforestación recomendada: cuenca del río Chibunga o el Programa MAE de Reforestación Chimborazo. Considere reforestar en zonas de páramo andino para maximizar el impacto hídrico y climático.</span>`;
+
+  // Show results
+  document.getElementById('results').style.display = 'block';
+  document.getElementById('results').scrollIntoView({behavior:'smooth', block:'start'});
+}
+</script>
+</body>
+</html>
